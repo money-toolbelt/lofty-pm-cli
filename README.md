@@ -1,7 +1,7 @@
 # lofty-pm — Lofty governance assistant
 
-[![CI](https://github.com/piekstra/lofty-pm-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/piekstra/lofty-pm-cli/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/piekstra/lofty-pm-cli?sort=semver)](https://github.com/piekstra/lofty-pm-cli/releases)
+[![CI](https://github.com/money-toolbelt/lofty-pm-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/money-toolbelt/lofty-pm-cli/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/money-toolbelt/lofty-pm-cli?sort=semver)](https://github.com/money-toolbelt/lofty-pm-cli/releases)
 
 An agent-first command line for [Lofty](https://www.lofty.ai) investors. It
 watches your email for property governance votes and property updates, has
@@ -17,7 +17,7 @@ skill for one — supplies the judgment (reading proposals, weighing them
 against your stance, conversing with you). All mail access goes through the
 [`gro`](https://github.com/open-cli-collective/google-readonly) binary and
 all Lofty account/property data through the
-[`lofty`](https://github.com/piekstra/lofty-cli) binary — this CLI holds no
+[`lofty`](https://github.com/money-toolbelt/lofty-cli) binary — this CLI holds no
 credentials of its own and makes no direct calls to lofty.ai. `lofty-pm mcp` serves
 what it has filed to Claude, read-only.
 
@@ -30,20 +30,20 @@ what it has filed to Claude, read-only.
 
 ```console
 # from source (recent stable Rust; MSRV 1.89)
-$ cargo install --git https://github.com/piekstra/lofty-pm-cli --locked
+$ cargo install --git https://github.com/money-toolbelt/lofty-pm-cli --locked
 
 # or clone + build
-$ git clone https://github.com/piekstra/lofty-pm-cli && cd lofty-pm-cli
+$ git clone https://github.com/money-toolbelt/lofty-pm-cli && cd lofty-pm-cli
 $ make install        # cargo install --path . --locked --force
 ```
 
 Prebuilt binaries for macOS (Apple Silicon and Intel) and Linux are attached
-to each [release](https://github.com/piekstra/lofty-pm-cli/releases); once
+to each [release](https://github.com/money-toolbelt/lofty-pm-cli/releases); once
 installed, `lofty-pm self-update` upgrades in place.
 
 Requires [`gro`](https://github.com/open-cli-collective/google-readonly)
 (read-only Gmail access — required) and
-[`lofty`](https://github.com/piekstra/lofty-cli) (property/market data —
+[`lofty`](https://github.com/money-toolbelt/lofty-cli) (property/market data —
 optional; `lofty-pm` degrades to email-only analysis without it).
 [`grw`](https://github.com/open-cli-collective/google-readwrite) is optional,
 only used to label processed threads if you want that.
@@ -110,7 +110,7 @@ Or install the `lofty-pm-cli` plugin from
 command.
 
 **Claude Desktop.** Download `lofty-pm-<version>.mcpb` from the
-[latest release](https://github.com/piekstra/lofty-pm-cli/releases/latest) and open it.
+[latest release](https://github.com/money-toolbelt/lofty-pm-cli/releases/latest) and open it.
 It holds no credential: the bundled `lofty-pm` reads the store your installed `lofty-pm`
 keeps. Its one setting is that directory, `~/.local/share/lofty-pm` by default. A desktop
 app does not see what your shell sets, so change it if you set `LOFTY_PM_DATA_DIR` or

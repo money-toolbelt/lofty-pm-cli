@@ -6,7 +6,7 @@ edition = "2021"
 rust-version = "1.89"
 description = "Agent-first Lofty governance assistant: email-driven vote monitoring, stance-aware recommendations, auditable decisions."
 license = "AGPL-3.0-only"
-repository = "https://github.com/piekstra/lofty-pm-cli"
+repository = "https://github.com/money-toolbelt/lofty-pm-cli"
 readme = "README.md"
 
 [[bin]]
