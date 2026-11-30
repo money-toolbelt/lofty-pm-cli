@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security issues privately via GitHub's
-[security advisories](https://github.com/piekstra/lofty-pm-cli/security/advisories/new)
+[security advisories](https://github.com/money-toolbelt/lofty-pm-cli/security/advisories/new)
 rather than a public issue.
 
 ## What this tool holds

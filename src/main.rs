@@ -26,7 +26,7 @@ use model::{Actor, LedgerEntry};
 use store::Store;
 
 const BIN: &str = "lofty-pm";
-const REPO: &str = "piekstra/lofty-pm-cli";
+const REPO: &str = "money-toolbelt/lofty-pm-cli";
 
 #[derive(Parser, Debug)]
 #[command(name = BIN, version, about, long_about = None)]
