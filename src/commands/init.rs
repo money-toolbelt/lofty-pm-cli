@@ -131,8 +131,8 @@ fn check_gro_auth(cfg: &Config) -> Check {
                 name: "gro_auth",
                 ok: false,
                 detail: format!(
-                    "`{bin} mail labels` exited {}: {stderr} — re-auth via `gro init` \
-                     (profile {ref_label})",
+                    "`{bin} mail labels` exited {}: {stderr} — re-auth via \
+                     `gro init --profile {ref_label}`",
                     out.status
                 ),
             }
@@ -141,7 +141,7 @@ fn check_gro_auth(cfg: &Config) -> Check {
             name: "gro_auth",
             ok: false,
             detail: format!(
-                "running `{bin} mail labels`: {e} — re-auth via `gro init` (profile {ref_label})"
+                "running `{bin} mail labels`: {e} — re-auth via `gro init --profile {ref_label}`"
             ),
         },
     }
@@ -259,7 +259,7 @@ mod tests {
         };
         let c = check_gro_auth(&cfg_profile);
         assert!(!c.ok);
-        assert!(c.detail.contains("work"));
+        assert!(c.detail.contains("gro init --profile work"), "{}", c.detail);
     }
 
     #[test]

@@ -46,12 +46,15 @@ Requires [`gro`](https://github.com/open-cli-collective/google-readonly)
 [`lofty`](https://github.com/money-toolbelt/lofty-cli) (property/market data —
 optional; `lofty-pm` degrades to email-only analysis without it).
 [`grw`](https://github.com/open-cli-collective/google-readwrite) is optional,
-only used to label processed threads if you want that.
+only used to label processed threads if you want that. gro and grw have no
+default profile: lofty-pm passes the one named by its `gro_profile` setting
+to both, so grw labels the same mailbox gro reads.
 
 ## Quickstart
 
 ```console
-$ lofty-pm init                      # checks gro/lofty presence + auth, mailbox coverage
+$ lofty-pm config set gro_profile <name>   # the gro profile of the Lofty-registered mailbox (`gro profiles list`)
+$ lofty-pm init                            # checks gro/lofty presence + auth, mailbox coverage
 ```
 
 Then hand the CLI to an agent (Claude Code with the `lofty-pm` skill in

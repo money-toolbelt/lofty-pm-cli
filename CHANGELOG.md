@@ -13,6 +13,9 @@ All notable changes to `lofty-pm` are documented here. Newest first. The project
   read instead of grw's default account.
 - No profile configured is a usage error (exit 2) naming `lofty-pm config set gro_profile <name>`:
   gro and grw have no default profile.
+- `init`'s re-auth hint is `gro init --profile <name>`.
+- serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659); serde, serde_derive and pin-project-lite moved
+  off yanked releases.
 
 ## 0.2.1 — 2026-11-03
 
