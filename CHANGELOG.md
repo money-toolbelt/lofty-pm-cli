@@ -3,7 +3,7 @@
 All notable changes to `lofty-pm` are documented here. Newest first. The project follows
 [SemVer](https://semver.org/); until 1.0, minors carry the breaking-change signal.
 
-## 0.4.0 — unreleased
+## 0.4.0 — 2026-12-12
 
 - **Breaking: lofty is called with `--profile <name>`, from the new `lofty_profile` setting.** lofty
   0.3.0 requires the flag and has no default profile, so this release needs lofty 0.3.0 or later.
