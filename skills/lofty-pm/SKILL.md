@@ -23,9 +23,10 @@ this repo before using auto mode — it explains why v1 casts nothing.
 ### 1. Setup & interview
 
 Run `lofty-pm init` and fix any failing check before doing anything else —
-most commonly a `gro` re-auth, or `gro_ref` needing to point at the profile
-connected to the Lofty-registered mailbox (`lofty-pm config set gro_ref
-<profile>`). `init` is a report, not a gate: it always exits 0, so read the
+most commonly a `gro` re-auth, or `gro_profile` needing to name the gro
+profile connected to the Lofty-registered mailbox (`lofty-pm config set
+gro_profile <name>`; `gro profiles list` shows the names). gro and grw have
+no default profile, so lofty-pm refuses to read mail until it is set. `init` is a report, not a gate: it always exits 0, so read the
 `checks` array yourself.
 
 Administer the investor interview conversationally, **one question at a
