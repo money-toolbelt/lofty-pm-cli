@@ -2,7 +2,12 @@
 # Test stub for gro/grw. Dispatches on the subcommand; fixture dir comes
 # from GRO_STUB_DIR, the id list from GRO_STUB_IDS (space-separated).
 set -e
-while [ "$1" != "mail" ] && [ $# -gt 0 ]; do shift; done  # skip --ref etc.
+# Like gro and grw, refuse a mailbox command without --profile <name>.
+case " $* " in
+  *" --profile "*) ;;
+  *) echo "Error: this command acts on an account and needs --profile <name>" >&2; exit 2 ;;
+esac
+while [ "$1" != "mail" ] && [ $# -gt 0 ]; do shift; done  # skip --profile etc.
 shift  # drop "mail"
 case "$1" in
   search)

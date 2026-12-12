@@ -28,7 +28,7 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<(), CliError> {
     // Deadline sweep first, so state is fresh before mail processing too.
     let missed = sweep_deadlines(ctx.store)?;
 
-    let gmail = Gmail::new(ctx.cfg);
+    let gmail = Gmail::new(ctx.cfg)?;
     let query = args
         .query
         .as_deref()
@@ -207,8 +207,13 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<(), CliError> {
 /// (binary missing, non-zero exit) never fail the scan — just a stderr note
 /// unless `--quiet`.
 fn label_processed(ctx: &Ctx, id: &str) {
+    let Some(profile) = ctx.cfg.gro_profile() else {
+        return;
+    };
     let result = std::process::Command::new(ctx.cfg.grw_bin())
         .args([
+            "--profile",
+            profile,
             "--no-color",
             "mail",
             "label",

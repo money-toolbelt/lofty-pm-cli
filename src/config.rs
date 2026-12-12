@@ -7,6 +7,7 @@ pub const KNOWN_KEYS: &[&str] = &[
     "gro_bin",
     "grw_bin",
     "lofty_bin",
+    "gro_profile",
     "gro_ref",
     "scan_query",
     "label_processed",
@@ -31,6 +32,11 @@ pub struct Config {
     pub gro_bin: Option<String>,
     pub grw_bin: Option<String>,
     pub lofty_bin: Option<String>,
+    /// The gro (and grw) profile of the Lofty-registered mailbox. gro and
+    /// grw require `--profile` on every mailbox command and have no default.
+    pub gro_profile: Option<String>,
+    /// Retired spelling: a `<service>/<profile>` ref. Still read, for its
+    /// profile segment, so an existing config keeps working.
     pub gro_ref: Option<String>,
     pub scan_query: Option<String>,
     pub label_processed: Option<bool>,
@@ -49,8 +55,29 @@ impl Config {
     pub fn lofty_bin(&self) -> &str {
         self.lofty_bin.as_deref().unwrap_or("lofty")
     }
-    pub fn gro_ref(&self) -> Option<&str> {
-        self.gro_ref.as_deref()
+    /// The mailbox's gro profile: `gro_profile`, else the profile segment of
+    /// the retired `gro_ref`. `None` when neither is set: there is no
+    /// default mailbox.
+    pub fn gro_profile(&self) -> Option<&str> {
+        if let Some(p) = self.gro_profile.as_deref().filter(|p| !p.is_empty()) {
+            return Some(p);
+        }
+        self.gro_ref
+            .as_deref()
+            .map(|r| r.rsplit('/').next().unwrap_or(r))
+            .filter(|p| !p.is_empty())
+    }
+
+    /// [`Config::gro_profile`], or a usage error saying how to set it.
+    pub fn require_gro_profile(&self) -> Result<&str, pk_cli_core::CliError> {
+        self.gro_profile().ok_or_else(|| {
+            pk_cli_core::CliError::Usage(
+                "no gro profile configured for the Lofty-registered mailbox; gro and grw \
+                 have no default profile"
+                    .into(),
+            )
+            .with_remedy("`lofty-pm config set gro_profile <name>` (see `gro profiles list`)")
+        })
     }
     pub fn scan_query(&self) -> &str {
         self.scan_query

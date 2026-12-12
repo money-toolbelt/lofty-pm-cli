@@ -3,6 +3,20 @@
 All notable changes to `lofty-pm` are documented here. Newest first. The project follows
 [SemVer](https://semver.org/); until 1.0, minors carry the breaking-change signal.
 
+## 0.3.0 — 2026-12-11
+
+- gro and grw are called with `--profile <name>`, never `--ref`: gro 2.0.20 rejects `--ref`, so every
+  scan failed with "unknown flag: --ref". The mailbox's profile is the new `gro_profile` setting; a
+  config that still holds `gro_ref` keeps working through that ref's profile segment
+  (`google-readonly/work` is `work`).
+- grw's `mail label` (with `label_processed`) passes the same `--profile`, so it labels the mailbox gro
+  read instead of grw's default account.
+- No profile configured is a usage error (exit 2) naming `lofty-pm config set gro_profile <name>`:
+  gro and grw have no default profile.
+- `init`'s re-auth hint is `gro init --profile <name>`.
+- serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659); serde, serde_derive and pin-project-lite moved
+  off yanked releases.
+
 ## 0.2.1 — 2026-11-03
 
 - `loftypm_pending`, `loftypm_votes`, `loftypm_digest` and `loftypm_ledger` page by position, so a row

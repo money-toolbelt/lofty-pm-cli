@@ -106,11 +106,17 @@ fn check_gro_present(cfg: &Config) -> Check {
 
 fn check_gro_auth(cfg: &Config) -> Check {
     let bin = cfg.gro_bin();
-    let ref_label = cfg.gro_ref().unwrap_or("default");
+    let Some(ref_label) = cfg.gro_profile() else {
+        return Check {
+            name: "gro_auth",
+            ok: false,
+            detail: "no gro profile configured; gro has no default profile — \
+                     `lofty-pm config set gro_profile <name>`"
+                .into(),
+        };
+    };
     let mut cmd = Command::new(bin);
-    if let Some(r) = cfg.gro_ref() {
-        cmd.arg("--ref").arg(r);
-    }
+    cmd.arg("--profile").arg(ref_label);
     cmd.arg("--no-color").args(["mail", "labels"]);
 
     match cmd.output() {
@@ -125,8 +131,8 @@ fn check_gro_auth(cfg: &Config) -> Check {
                 name: "gro_auth",
                 ok: false,
                 detail: format!(
-                    "`{bin} mail labels` exited {}: {stderr} — re-auth via `gro init` \
-                     (profile {ref_label})",
+                    "`{bin} mail labels` exited {}: {stderr} — re-auth via \
+                     `gro init --profile {ref_label}`",
                     out.status
                 ),
             }
@@ -135,7 +141,7 @@ fn check_gro_auth(cfg: &Config) -> Check {
             name: "gro_auth",
             ok: false,
             detail: format!(
-                "running `{bin} mail labels`: {e} — re-auth via `gro init` (profile {ref_label})"
+                "running `{bin} mail labels`: {e} — re-auth via `gro init --profile {ref_label}`"
             ),
         },
     }
@@ -178,8 +184,17 @@ fn check_lofty_auth(cfg: &Config) -> Check {
 }
 
 fn check_mailbox_has_lofty_mail(cfg: &Config) -> Check {
-    let gmail = Gmail::new(cfg);
-    let hint = "connect the Lofty-registered mailbox as a gro profile and set gro_ref";
+    let hint = "connect the Lofty-registered mailbox as a gro profile and set gro_profile";
+    let gmail = match Gmail::new(cfg) {
+        Ok(g) => g,
+        Err(e) => {
+            return Check {
+                name: "mailbox_has_lofty_mail",
+                ok: false,
+                detail: format!("{e} — {hint}"),
+            }
+        }
+    };
     match gmail.search_ids(cfg.scan_query()) {
         Ok(ids) if !ids.is_empty() => Check {
             name: "mailbox_has_lofty_mail",
@@ -227,23 +242,39 @@ mod tests {
     }
 
     #[test]
-    fn gro_auth_detail_names_configured_ref_or_default() {
+    fn gro_auth_needs_a_configured_profile_and_names_it() {
         let cfg = Config {
             gro_bin: Some("/nonexistent/gro-bin-that-does-not-exist".into()),
             ..Default::default()
         };
         let c = check_gro_auth(&cfg);
         assert!(!c.ok);
-        assert!(c.detail.contains("default"));
-        assert!(c.detail.contains("gro init"));
+        assert!(c.detail.contains("no gro profile configured"));
+        assert!(c.detail.contains("gro_profile"));
 
-        let cfg_ref = Config {
+        let cfg_profile = Config {
             gro_bin: Some("/nonexistent/gro-bin-that-does-not-exist".into()),
-            gro_ref: Some("work".into()),
+            gro_profile: Some("work".into()),
             ..Default::default()
         };
-        let c_ref = check_gro_auth(&cfg_ref);
-        assert!(!c_ref.ok);
-        assert!(c_ref.detail.contains("work"));
+        let c = check_gro_auth(&cfg_profile);
+        assert!(!c.ok);
+        assert!(c.detail.contains("gro init --profile work"), "{}", c.detail);
+    }
+
+    #[test]
+    fn a_retired_gro_ref_still_names_its_profile() {
+        let cfg = Config {
+            gro_ref: Some("google-readonly/work".into()),
+            ..Default::default()
+        };
+        assert_eq!(cfg.gro_profile(), Some("work"));
+        let both = Config {
+            gro_profile: Some("home".into()),
+            gro_ref: Some("google-readonly/work".into()),
+            ..Default::default()
+        };
+        assert_eq!(both.gro_profile(), Some("home"));
+        assert!(Config::default().gro_profile().is_none());
     }
 }

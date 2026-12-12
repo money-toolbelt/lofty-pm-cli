@@ -1,6 +1,6 @@
 //! Subprocess wrapper around `gro`/`grw` (Gmail CLI) plus a tolerant
 //! parser for `mail read` output. Holds no credentials of its own —
-//! `gro`/`grw` manage their own OAuth state per `--ref` profile.
+//! `gro`/`grw` manage their own OAuth state per `--profile`, which every call passes.
 
 use std::process::Command;
 
@@ -27,32 +27,30 @@ pub struct RawEmail {
 pub const SEARCH_CAP: usize = 100;
 
 /// Thin wrapper around a `gro`/`grw`-compatible binary for one configured
-/// profile (`--ref`).
+/// profile (`--profile`, which gro requires: it has no default).
 pub struct Gmail {
     bin: String,
-    gro_ref: Option<String>,
+    profile: String,
 }
 
 impl Gmail {
-    pub fn new(cfg: &Config) -> Gmail {
-        Gmail {
+    pub fn new(cfg: &Config) -> Result<Gmail, CliError> {
+        Ok(Gmail {
             bin: cfg.gro_bin().to_string(),
-            gro_ref: cfg.gro_ref().map(str::to_string),
-        }
+            profile: cfg.require_gro_profile()?.to_string(),
+        })
     }
 
-    /// `<bin> [--ref <ref>] --no-color ...`, ready for subcommand args.
+    /// `<bin> --profile <profile> --no-color ...`, ready for subcommand args.
     fn base_command(&self) -> Command {
         let mut cmd = Command::new(&self.bin);
-        if let Some(r) = &self.gro_ref {
-            cmd.arg("--ref").arg(r);
-        }
+        cmd.arg("--profile").arg(&self.profile);
         cmd.arg("--no-color");
         cmd
     }
 
     fn ref_label(&self) -> &str {
-        self.gro_ref.as_deref().unwrap_or("default")
+        &self.profile
     }
 
     pub fn search_ids(&self, query: &str) -> Result<Vec<String>, CliError> {
@@ -77,22 +75,22 @@ impl Gmail {
 }
 
 /// Spawn `cmd`, mapping spawn failure and non-zero exit to `CliError`.
-fn run(mut cmd: Command, gro_ref: &str) -> Result<String, CliError> {
+fn run(mut cmd: Command, profile: &str) -> Result<String, CliError> {
     let output = cmd
         .output()
         .map_err(|e| CliError::Other(format!("running gro: {e}; is gro installed?")))?;
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
-        return Err(map_failure(&stderr, gro_ref));
+        return Err(map_failure(&stderr, profile));
     }
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
 /// Map a non-zero `gro`/`grw` exit's stderr to a `CliError`.
-pub fn map_failure(stderr: &str, gro_ref: &str) -> CliError {
+pub fn map_failure(stderr: &str, profile: &str) -> CliError {
     if stderr.contains("invalid_grant") || stderr.contains("oauth2") {
         CliError::Auth(format!(
-            "gro token expired/revoked — run `gro init` (profile {gro_ref})"
+            "gro token expired/revoked — run `gro init --profile {profile}`"
         ))
     } else {
         CliError::Upstream(stderr.to_string())

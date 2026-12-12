@@ -37,6 +37,8 @@ fn pm_at_with(tmp: &std::path::Path, ids: &str, now: &str, extra: &serde_json::V
     std::fs::create_dir_all(&cfg_dir).unwrap();
     let mut config = serde_json::json!({
         "gro_bin": stub_dir().join("stubs/gro").to_str().unwrap(),
+        "grw_bin": stub_dir().join("stubs/gro").to_str().unwrap(),
+        "gro_profile": "work",
         "lofty_bin": "/nonexistent/lofty",
     });
     if let (Some(base), Some(extra)) = (config.as_object_mut(), extra.as_object()) {
@@ -686,7 +688,23 @@ fn init_reports_checks_and_warns_on_empty_mailbox() {
         .find(|c| c["name"] == "mailbox_has_lofty_mail")
         .unwrap();
     assert_eq!(mail["ok"], false);
-    assert!(mail["detail"].as_str().unwrap().contains("gro_ref"));
+    assert!(mail["detail"].as_str().unwrap().contains("gro_profile"));
+}
+
+#[test]
+fn scan_without_a_gro_profile_is_a_usage_error_naming_the_setting() {
+    let tmp = tempfile::tempdir().unwrap();
+    let out = pm_at_with(
+        tmp.path(),
+        "",
+        DEFAULT_NOW,
+        &serde_json::json!({"gro_profile": null}),
+    )
+    .args(["--json", "scan"])
+    .assert()
+    .code(2);
+    let stderr = String::from_utf8_lossy(&out.get_output().stderr).into_owned();
+    assert!(stderr.contains("gro_profile"), "{stderr}");
 }
 
 #[test]
