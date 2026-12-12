@@ -49,8 +49,8 @@ optional; `lofty-pm` degrades to email-only analysis without it).
 only used to label processed threads if you want that. gro and grw have no
 default profile: lofty-pm passes the one named by its `gro_profile` setting
 to both, so grw labels the same mailbox gro reads. lofty (0.3.0 or later) has none
-either: lofty-pm passes its `lofty_profile` setting, and without one it does not run
-lofty and stays email-only.
+either: lofty-pm passes its `lofty_profile` setting, and without one it makes no
+account call through lofty and stays email-only.
 
 ## Quickstart
 

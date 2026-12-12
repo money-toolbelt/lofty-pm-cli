@@ -8,9 +8,9 @@ All notable changes to `lofty-pm` are documented here. Newest first. The project
 - **Breaking: lofty is called with `--profile <name>`, from the new `lofty_profile` setting.** lofty
   0.3.0 requires the flag and has no default profile, so this release needs lofty 0.3.0 or later.
   Upgrading: `lofty profiles adopt <name>`, then `lofty-pm config set lofty_profile <name>`.
-- Without `lofty_profile`, lofty-pm does not run lofty: `init`'s `lofty_auth` check fails naming the
+- Without `lofty_profile`, lofty-pm makes no account call through lofty: `init`'s `lofty_auth` check fails naming the
   setting, and `votes context` reports `degraded` with the same reason. Scanning and tracking carry on.
-- `votes context`'s `lofty_queries` name the profile.
+- `votes context`'s `lofty_queries`, `init`'s `lofty_auth` check and every lofty failure name the profile.
 
 ## 0.3.0 — 2026-12-11
 

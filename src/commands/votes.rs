@@ -199,7 +199,7 @@ fn context(ctx: &Ctx, id: &str) -> Result<(), CliError> {
 
 /// Whether `<lofty_bin> --profile <lofty_profile> auth status --json` reports
 /// a usable session. Degraded (`(false, Some(reason))`) covers five failure
-/// shapes: no `lofty_profile` is configured (lofty is then not run), the binary fails to spawn at all, it exits non-zero, its stdout doesn't
+/// shapes: no `lofty_profile` is configured (`auth status` is then not run), the binary fails to spawn at all, it exits non-zero, its stdout doesn't
 /// parse as JSON, or the parsed `authenticated` field isn't `true`.
 /// `votes context` must never fail outright just because `lofty` is
 /// unavailable — this always returns, never propagates a `CliError`.
@@ -222,14 +222,22 @@ pub(crate) fn lofty_ok(cfg: &Config) -> (bool, Option<String>) {
         .output()
     {
         Ok(o) => o,
-        Err(e) => return (false, Some(format!("running `{bin} auth status`: {e}"))),
+        Err(e) => {
+            return (
+                false,
+                Some(format!(
+                    "running `{bin} --profile {profile} auth status`: {e}"
+                )),
+            )
+        }
     };
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
         return (
             false,
             Some(format!(
-                "`{bin} auth status` exited {}: {stderr}",
+                "`{bin} --profile {profile} auth status` exited {}: {stderr} \u{2014} check the \
+                 name against `{bin} profiles list`; lofty 0.3.0 or later is required",
                 output.status
             )),
         );
@@ -239,7 +247,9 @@ pub(crate) fn lofty_ok(cfg: &Config) -> (bool, Option<String>) {
         Err(e) => {
             return (
                 false,
-                Some(format!("parsing `{bin} auth status` output: {e}")),
+                Some(format!(
+                    "parsing `{bin} --profile {profile} auth status` output: {e}"
+                )),
             )
         }
     };
@@ -248,7 +258,9 @@ pub(crate) fn lofty_ok(cfg: &Config) -> (bool, Option<String>) {
     } else {
         (
             false,
-            Some(format!("`{bin} auth status` reports not authenticated")),
+            Some(format!(
+                "`{bin} --profile {profile} auth status` reports not authenticated"
+            )),
         )
     }
 }
@@ -468,7 +480,10 @@ echo '{"authenticated": true}'"#,
         let cfg = stub_cfg(tmp.path(), "exit 1");
         let (ok, reason) = lofty_ok(&cfg);
         assert!(!ok);
-        assert!(reason.is_some());
+        let reason = reason.unwrap();
+        assert!(reason.contains("--profile work"), "{reason}");
+        assert!(reason.contains("profiles list"), "{reason}");
+        assert!(reason.contains("0.3.0"), "{reason}");
     }
 
     #[test]
