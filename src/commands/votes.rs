@@ -169,14 +169,15 @@ fn context(ctx: &Ctx, id: &str) -> Result<(), CliError> {
     corpus.truncate(10);
 
     let (ok, degraded_reason) = lofty_ok(ctx.cfg);
+    let lofty_profile = ctx.cfg.lofty_profile().unwrap_or("<lofty_profile>");
 
     let payload = json!({
         "vote": vote,
         "stance": stance,
         "corpus": corpus,
         "lofty_queries": [
-            "lofty properties list --json  # find <property_name>",
-            "lofty properties get <slug-or-id> --json",
+            format!("lofty --profile {lofty_profile} properties list --json  # find <property_name>"),
+            format!("lofty --profile {lofty_profile} properties get <slug-or-id> --json"),
         ],
         "degraded": !ok,
         "degraded_reason": degraded_reason,
@@ -196,28 +197,47 @@ fn context(ctx: &Ctx, id: &str) -> Result<(), CliError> {
     Ok(())
 }
 
-/// Whether `<lofty_bin> auth status --json` reports a usable session.
-/// Degraded (`(false, Some(reason))`) covers four failure shapes: the
-/// binary fails to spawn at all, it exits non-zero, its stdout doesn't
+/// Whether `<lofty_bin> --profile <lofty_profile> auth status --json` reports
+/// a usable session. Degraded (`(false, Some(reason))`) covers five failure
+/// shapes: no `lofty_profile` is configured (`auth status` is then not run), the binary fails to spawn at all, it exits non-zero, its stdout doesn't
 /// parse as JSON, or the parsed `authenticated` field isn't `true`.
 /// `votes context` must never fail outright just because `lofty` is
 /// unavailable — this always returns, never propagates a `CliError`.
 /// `pub(crate)`: also reused by `init`'s `lofty_auth` check.
 pub(crate) fn lofty_ok(cfg: &Config) -> (bool, Option<String>) {
     let bin = cfg.lofty_bin();
+    let Some(profile) = cfg.lofty_profile() else {
+        return (
+            false,
+            Some(
+                "no lofty profile configured; lofty has no default profile \u{2014} \
+                 `lofty-pm config set lofty_profile <name>` (see `lofty profiles list`)"
+                    .into(),
+            ),
+        );
+    };
     let output = match std::process::Command::new(bin)
+        .args(["--profile", profile])
         .args(["auth", "status", "--json"])
         .output()
     {
         Ok(o) => o,
-        Err(e) => return (false, Some(format!("running `{bin} auth status`: {e}"))),
+        Err(e) => {
+            return (
+                false,
+                Some(format!(
+                    "running `{bin} --profile {profile} auth status`: {e}"
+                )),
+            )
+        }
     };
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
         return (
             false,
             Some(format!(
-                "`{bin} auth status` exited {}: {stderr}",
+                "`{bin} --profile {profile} auth status` exited {}: {stderr} \u{2014} check the \
+                 name against `{bin} profiles list`; lofty 0.3.0 or later is required",
                 output.status
             )),
         );
@@ -227,7 +247,9 @@ pub(crate) fn lofty_ok(cfg: &Config) -> (bool, Option<String>) {
         Err(e) => {
             return (
                 false,
-                Some(format!("parsing `{bin} auth status` output: {e}")),
+                Some(format!(
+                    "parsing `{bin} --profile {profile} auth status` output: {e}"
+                )),
             )
         }
     };
@@ -236,7 +258,9 @@ pub(crate) fn lofty_ok(cfg: &Config) -> (bool, Option<String>) {
     } else {
         (
             false,
-            Some(format!("`{bin} auth status` reports not authenticated")),
+            Some(format!(
+                "`{bin} --profile {profile} auth status` reports not authenticated"
+            )),
         )
     }
 }
@@ -395,6 +419,7 @@ mod tests {
         std::fs::set_permissions(&path, perms).unwrap();
         Config {
             lofty_bin: Some(path.to_str().unwrap().to_string()),
+            lofty_profile: Some("work".into()),
             ..Default::default()
         }
     }
@@ -407,9 +432,41 @@ mod tests {
     }
 
     #[test]
+    fn lofty_ok_passes_the_configured_profile() {
+        let tmp = tempfile::tempdir().unwrap();
+        let cfg = stub_cfg(
+            tmp.path(),
+            r#"[ "$*" = "--profile work auth status --json" ] || exit 2
+echo '{"authenticated": true}'"#,
+        );
+        assert_eq!(lofty_ok(&cfg), (true, None));
+    }
+
+    #[test]
+    fn lofty_ok_without_a_profile_names_the_setting_and_never_runs_lofty() {
+        let tmp = tempfile::tempdir().unwrap();
+        let ran = tmp.path().join("ran");
+        let script = format!(
+            "touch '{}'\necho '{{\"authenticated\": true}}'",
+            ran.display()
+        );
+        for unset in [None, Some(String::new())] {
+            let cfg = Config {
+                lofty_profile: unset,
+                ..stub_cfg(tmp.path(), &script)
+            };
+            let (ok, reason) = lofty_ok(&cfg);
+            assert!(!ok);
+            assert!(reason.unwrap().contains("config set lofty_profile"));
+            assert!(!ran.exists());
+        }
+    }
+
+    #[test]
     fn lofty_ok_degraded_on_spawn_failure() {
         let cfg = Config {
             lofty_bin: Some("/nonexistent/lofty-bin-that-does-not-exist".into()),
+            lofty_profile: Some("work".into()),
             ..Default::default()
         };
         let (ok, reason) = lofty_ok(&cfg);
@@ -423,7 +480,10 @@ mod tests {
         let cfg = stub_cfg(tmp.path(), "exit 1");
         let (ok, reason) = lofty_ok(&cfg);
         assert!(!ok);
-        assert!(reason.is_some());
+        let reason = reason.unwrap();
+        assert!(reason.contains("--profile work"), "{reason}");
+        assert!(reason.contains("profiles list"), "{reason}");
+        assert!(reason.contains("0.3.0"), "{reason}");
     }
 
     #[test]

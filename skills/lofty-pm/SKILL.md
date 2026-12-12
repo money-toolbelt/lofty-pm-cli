@@ -26,7 +26,10 @@ Run `lofty-pm init` and fix any failing check before doing anything else —
 most commonly a `gro` re-auth, or `gro_profile` needing to name the gro
 profile connected to the Lofty-registered mailbox (`lofty-pm config set
 gro_profile <name>`; `gro profiles list` shows the names). gro and grw have
-no default profile, so lofty-pm refuses to read mail until it is set. `init` is a report, not a gate: it always exits 0, so read the
+no default profile, so lofty-pm refuses to read mail until it is set. lofty has
+none either: `lofty-pm config set lofty_profile <name>` (`lofty profiles list`)
+names the account, and until it is set `lofty_auth` fails and every vote context
+is degraded. Pass `--profile <name>` on any `lofty` command you run yourself. `init` is a report, not a gate: it always exits 0, so read the
 `checks` array yourself.
 
 Administer the investor interview conversationally, **one question at a
@@ -98,7 +101,7 @@ estimate, not a stated one. Record it with `lofty-pm votes amend <id>
 missed-deadline sweep stay silently inert for that vote.
 
 If the bundle's `context` is `"degraded": true` (the `lofty` CLI is
-unreachable or unauthenticated), say so in the reasoning and lower the
+unreachable or unauthenticated, or `lofty_profile` is unset), say so in the reasoning and lower the
 stated confidence — don't recommend with the same certainty you'd have with
 full data.
 

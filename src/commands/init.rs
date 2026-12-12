@@ -179,7 +179,12 @@ fn check_lofty_auth(cfg: &Config) -> Check {
     Check {
         name: "lofty_auth",
         ok,
-        detail: reason.unwrap_or_else(|| "authenticated".into()),
+        detail: reason.unwrap_or_else(|| {
+            format!(
+                "authenticated (profile {})",
+                cfg.lofty_profile().unwrap_or_default()
+            )
+        }),
     }
 }
 

@@ -179,3 +179,23 @@ fn stance_questions_are_versioned_and_complete() {
         "stance questions must not open (and so must not create) the data store"
     );
 }
+
+#[test]
+fn lofty_profile_is_a_known_key_that_sets_and_unsets() {
+    let tmp = tempfile::tempdir().unwrap();
+    let read = || -> serde_json::Value {
+        let raw = std::fs::read(tmp.path().join("lofty-pm/config.json")).unwrap();
+        serde_json::from_slice(&raw).unwrap()
+    };
+    let run = |args: &[&str]| {
+        pm().env("XDG_CONFIG_HOME", tmp.path())
+            .env("LOFTY_PM_DATA_DIR", tmp.path().join("data"))
+            .args(args)
+            .assert()
+            .success();
+    };
+    run(&["config", "set", "lofty_profile", "work"]);
+    assert_eq!(read()["lofty_profile"], "work");
+    run(&["config", "unset", "lofty_profile"]);
+    assert!(read()["lofty_profile"].is_null());
+}
