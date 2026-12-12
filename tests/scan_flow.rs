@@ -313,6 +313,43 @@ fn context_is_degraded_without_lofty_cli() {
         .success();
     let v: serde_json::Value = serde_json::from_slice(&out.get_output().stdout).unwrap();
     assert_eq!(v["degraded"], true);
+    // No `lofty_profile`: the reason names the setting, and no suggested
+    // command leaves the account unsaid.
+    assert!(v["degraded_reason"]
+        .as_str()
+        .unwrap()
+        .contains("lofty_profile"));
+    for q in v["lofty_queries"].as_array().unwrap() {
+        assert!(
+            q.as_str().unwrap().contains("--profile <lofty_profile> "),
+            "{q}"
+        );
+    }
+}
+
+#[test]
+fn context_queries_name_the_configured_lofty_profile() {
+    let tmp = tempfile::tempdir().unwrap();
+    pm(tmp.path(), "vote-roof")
+        .args(["--json", "scan"])
+        .assert()
+        .success();
+    let out = pm_at_with(
+        tmp.path(),
+        "",
+        DEFAULT_NOW,
+        &serde_json::json!({"lofty_profile": "home"}),
+    )
+    .args(["--json", "votes", "context", "v-vote-roof"])
+    .assert()
+    .success();
+    let v: serde_json::Value = serde_json::from_slice(&out.get_output().stdout).unwrap();
+    for q in v["lofty_queries"].as_array().unwrap() {
+        assert!(
+            q.as_str().unwrap().starts_with("lofty --profile home "),
+            "{q}"
+        );
+    }
 }
 
 #[test]

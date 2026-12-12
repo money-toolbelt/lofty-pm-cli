@@ -8,6 +8,7 @@ pub const KNOWN_KEYS: &[&str] = &[
     "grw_bin",
     "lofty_bin",
     "gro_profile",
+    "lofty_profile",
     "gro_ref",
     "scan_query",
     "label_processed",
@@ -35,6 +36,10 @@ pub struct Config {
     /// The gro (and grw) profile of the Lofty-registered mailbox. gro and
     /// grw require `--profile` on every mailbox command and have no default.
     pub gro_profile: Option<String>,
+    /// The lofty profile whose account the votes are cast from. lofty
+    /// requires `--profile` on every command that uses a key and has no
+    /// default.
+    pub lofty_profile: Option<String>,
     /// Retired spelling: a `<service>/<profile>` ref. Still read, for its
     /// profile segment, so an existing config keeps working.
     pub gro_ref: Option<String>,
@@ -78,6 +83,11 @@ impl Config {
             )
             .with_remedy("`lofty-pm config set gro_profile <name>` (see `gro profiles list`)")
         })
+    }
+    /// The lofty profile to pass as `--profile`. `None` when unset: there is
+    /// no default account, so lofty is not run.
+    pub fn lofty_profile(&self) -> Option<&str> {
+        self.lofty_profile.as_deref().filter(|p| !p.is_empty())
     }
     pub fn scan_query(&self) -> &str {
         self.scan_query

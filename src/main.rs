@@ -416,6 +416,7 @@ fn set_key(
         "grw_bin" => cfg.grw_bin = Some(value.into()),
         "lofty_bin" => cfg.lofty_bin = Some(value.into()),
         "gro_profile" => cfg.gro_profile = Some(value.into()),
+        "lofty_profile" => cfg.lofty_profile = Some(value.into()),
         "gro_ref" => cfg.gro_ref = Some(value.into()),
         "scan_query" => cfg.scan_query = Some(value.into()),
         "label_processed" => {
@@ -447,6 +448,7 @@ fn unset_key(cfg: &mut Config, key: &str) -> Result<(), CliError> {
         "grw_bin" => cfg.grw_bin = None,
         "lofty_bin" => cfg.lofty_bin = None,
         "gro_profile" => cfg.gro_profile = None,
+        "lofty_profile" => cfg.lofty_profile = None,
         "gro_ref" => cfg.gro_ref = None,
         "scan_query" => cfg.scan_query = None,
         "label_processed" => cfg.label_processed = None,

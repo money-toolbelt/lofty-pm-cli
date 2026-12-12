@@ -48,12 +48,15 @@ optional; `lofty-pm` degrades to email-only analysis without it).
 [`grw`](https://github.com/open-cli-collective/google-readwrite) is optional,
 only used to label processed threads if you want that. gro and grw have no
 default profile: lofty-pm passes the one named by its `gro_profile` setting
-to both, so grw labels the same mailbox gro reads.
+to both, so grw labels the same mailbox gro reads. lofty (0.3.0 or later) has none
+either: lofty-pm passes its `lofty_profile` setting, and without one it does not run
+lofty and stays email-only.
 
 ## Quickstart
 
 ```console
 $ lofty-pm config set gro_profile <name>   # the gro profile of the Lofty-registered mailbox (`gro profiles list`)
+$ lofty-pm config set lofty_profile <name> # the lofty profile whose account holds the votes (`lofty profiles list`)
 $ lofty-pm init                            # checks gro/lofty presence + auth, mailbox coverage
 ```
 

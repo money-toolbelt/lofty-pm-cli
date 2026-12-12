@@ -55,7 +55,7 @@ re-signs the binary with the shared dev identity (see the `Makefile`).
   drift produces a `needs-manual-parse` vote rather than failing the scan.
 - `src/deadline.rs` — the missed-deadline rule: `sweep_deadlines` writes it (used by `scan`
   and `pending`), and `lapsed` computes the same answer without writing, for `mcp`.
-- `src/config.rs` — non-secret config (`gro_bin`/`gro_profile`/`lofty_bin`/
+- `src/config.rs` — non-secret config (`gro_bin`/`gro_profile`/`lofty_bin`/`lofty_profile`/
   `grw_bin`/per-property `modes`/reminder thresholds/high-stakes threshold).
 - `skills/lofty-pm/SKILL.md` — the agent skill: the five operating duties,
   written to be portable across agent runtimes.
